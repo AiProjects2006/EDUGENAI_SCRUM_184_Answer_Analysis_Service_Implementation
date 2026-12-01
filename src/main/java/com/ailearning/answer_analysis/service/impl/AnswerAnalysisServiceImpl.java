@@ -5,6 +5,8 @@ import com.ailearning.answer_analysis.dto.request.AnswerAnalysisRequest;
 import com.ailearning.answer_analysis.dto.request.QuestionAnswerRequest;
 import com.ailearning.answer_analysis.dto.response.AnswerAnalysisResponse;
 import com.ailearning.answer_analysis.service.AnswerAnalysisService;
+import com.ailearning.answer_analysis.service.ProgressTrackingClient;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -16,6 +18,18 @@ import java.util.Set;
 
 @Service
 public class AnswerAnalysisServiceImpl implements AnswerAnalysisService {
+
+    private final ProgressTrackingClient progressTrackingClient;
+
+    public AnswerAnalysisServiceImpl() {
+        this(null);
+    }
+
+    @Autowired
+    public AnswerAnalysisServiceImpl(
+            @Autowired(required = false) ProgressTrackingClient progressTrackingClient) {
+        this.progressTrackingClient = progressTrackingClient;
+    }
 
 
     @Override
@@ -200,6 +214,16 @@ public class AnswerAnalysisServiceImpl implements AnswerAnalysisService {
         response.setPerformanceSummary(performanceSummary);
         response.setQuestionResults(results);
 
+        if (progressTrackingClient != null) {
+            ProgressTrackingClient.ProgressSyncOutcome syncOutcome =
+                    progressTrackingClient.syncAnalysisResult(request, response);
+            response.setProgressSynced(syncOutcome.synced());
+            response.setProgressSyncStatus(syncOutcome.status());
+        } else {
+            response.setProgressSynced(false);
+            response.setProgressSyncStatus("SKIPPED");
+        }
+
         return response;
     }
 
@@ -283,8 +307,11 @@ public class AnswerAnalysisServiceImpl implements AnswerAnalysisService {
 
                 case "FILL_BLANK":
                 case "SHORT_ANSWER":
-                    if (question.getAcceptedAnswers() == null
-                            || question.getAcceptedAnswers().isEmpty()) {
+                    boolean hasAccepted = question.getAcceptedAnswers() != null
+                            && !question.getAcceptedAnswers().isEmpty();
+                    boolean hasSingleCorrect = question.getCorrectAnswer() != null
+                            && !question.getCorrectAnswer().isBlank();
+                    if (!hasAccepted && !hasSingleCorrect) {
                         throw new IllegalArgumentException(
                                 "Accepted answers are required for " + type
                         );
@@ -392,7 +419,13 @@ public class AnswerAnalysisServiceImpl implements AnswerAnalysisService {
 
             case "FILL_BLANK":
             case "SHORT_ANSWER":
-                return question.getAcceptedAnswers().stream()
+                List<String> accepted = (question.getAcceptedAnswers() != null
+                        && !question.getAcceptedAnswers().isEmpty())
+                        ? question.getAcceptedAnswers()
+                        : (question.getCorrectAnswer() != null
+                                ? List.of(question.getCorrectAnswer())
+                                : List.of());
+                return accepted.stream()
                         .filter(answer -> answer != null)
                         .map(this::normalizeAnswer)
                         .anyMatch(answer -> answer.equals(
@@ -467,10 +500,19 @@ public class AnswerAnalysisServiceImpl implements AnswerAnalysisService {
     }
 
     private String normalizeType(String type) {
-        return type.trim()
+        String clean = type.trim()
                 .replace('-', '_')
                 .replace(' ', '_')
                 .toUpperCase(Locale.ROOT);
+        return switch (clean) {
+            case "QUIZ", "TIMED_QUIZ", "CHALLENGE_QUIZ" -> "MCQ";
+            case "FILL_BLANKS", "FILL_IN_THE_BLANKS" -> "FILL_BLANK";
+            case "MATCH_FOLLOWING", "MATCH_THE_FOLLOWING" -> "MATCHING";
+            case "STRUCTURED_ESSAY" -> "ESSAY";
+            case "DRAG_AND_DROP" -> "DRAG_DROP";
+            case "APPLICATION" -> "APPLICATION_BASED";
+            default -> clean;
+        };
     }
 
     private String normalizeAnswer(String answer) {
