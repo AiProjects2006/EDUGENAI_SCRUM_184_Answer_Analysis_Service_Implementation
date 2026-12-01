@@ -28,6 +28,19 @@ public class AnswerAnalysisRequest {
     @Valid
     private List<QuestionAnswerRequest> questions;
 
+    // Optional context used to forward verified scores to Progress Tracking Service
+    private String source;
+    private String subjectName;
+    private Long courseId;
+    private Long moduleId;
+    private Integer levelNumber;
+    private Integer totalLevels;
+    private Integer totalModules;
+    private Integer totalCourses;
+    private Integer timeSpentMins;
+    private Integer starsEarned;
+    private Boolean syncProgress;
+
     public AnswerAnalysisRequest() {
     }
 
@@ -69,5 +82,93 @@ public class AnswerAnalysisRequest {
 
     public void setQuestions(List<QuestionAnswerRequest> questions) {
         this.questions = questions;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public String getSubjectName() {
+        return subjectName;
+    }
+
+    public void setSubjectName(String subjectName) {
+        this.subjectName = subjectName;
+    }
+
+    public Long getCourseId() {
+        return courseId;
+    }
+
+    public void setCourseId(Long courseId) {
+        this.courseId = courseId;
+    }
+
+    public Long getModuleId() {
+        return moduleId;
+    }
+
+    public void setModuleId(Long moduleId) {
+        this.moduleId = moduleId;
+    }
+
+    public Integer getLevelNumber() {
+        return levelNumber;
+    }
+
+    public void setLevelNumber(Integer levelNumber) {
+        this.levelNumber = levelNumber;
+    }
+
+    public Integer getTotalLevels() {
+        return totalLevels;
+    }
+
+    public void setTotalLevels(Integer totalLevels) {
+        this.totalLevels = totalLevels;
+    }
+
+    public Integer getTotalModules() {
+        return totalModules;
+    }
+
+    public void setTotalModules(Integer totalModules) {
+        this.totalModules = totalModules;
+    }
+
+    public Integer getTotalCourses() {
+        return totalCourses;
+    }
+
+    public void setTotalCourses(Integer totalCourses) {
+        this.totalCourses = totalCourses;
+    }
+
+    public Integer getTimeSpentMins() {
+        return timeSpentMins;
+    }
+
+    public void setTimeSpentMins(Integer timeSpentMins) {
+        this.timeSpentMins = timeSpentMins;
+    }
+
+    public Integer getStarsEarned() {
+        return starsEarned;
+    }
+
+    public void setStarsEarned(Integer starsEarned) {
+        this.starsEarned = starsEarned;
+    }
+
+    public Boolean getSyncProgress() {
+        return syncProgress;
+    }
+
+    public void setSyncProgress(Boolean syncProgress) {
+        this.syncProgress = syncProgress;
     }
 }

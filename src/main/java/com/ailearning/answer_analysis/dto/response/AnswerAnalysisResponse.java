@@ -23,6 +23,8 @@ public class AnswerAnalysisResponse {
     private double accuracyPercentage;
     private String performanceSummary;
     private int pendingEvaluationQuestions;
+    private boolean progressSynced;
+    private String progressSyncStatus;
 
     private List<QuestionResult> questionResults;
 
@@ -290,5 +292,21 @@ public class AnswerAnalysisResponse {
 
     public void setEvaluatedPossibleMarks(double evaluatedPossibleMarks) {
         this.evaluatedPossibleMarks = evaluatedPossibleMarks;
+    }
+
+    public boolean isProgressSynced() {
+        return progressSynced;
+    }
+
+    public void setProgressSynced(boolean progressSynced) {
+        this.progressSynced = progressSynced;
+    }
+
+    public String getProgressSyncStatus() {
+        return progressSyncStatus;
+    }
+
+    public void setProgressSyncStatus(String progressSyncStatus) {
+        this.progressSyncStatus = progressSyncStatus;
     }
 }
